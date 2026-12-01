@@ -1,0 +1,950 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Estudio TFM: Salud Mental, Apoyo Social y Deporte</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .hidden-section { display: none; }
+        .smooth-transition { transition: all 0.3s ease-in-out; }
+        .item-error {
+            border: 2px solid #ef4444 !important;
+            background-color: #fef2f2 !important;
+            animation: shake 0.3s ease-in-out;
+        }
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-4px); }
+            75% { transform: translateX(4px); }
+        }
+    </style>
+</head>
+<body class="bg-slate-100 text-slate-800 font-sans p-4 md:p-8">
+
+    <div class="max-w-3xl mx-auto space-y-6">
+        <!-- Encabezado y Barra de Progreso -->
+        <header class="bg-white p-6 rounded-xl shadow-sm border border-slate-200">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-2 mb-4">
+                <div>
+                    <h1 class="text-2xl font-bold text-blue-950">Estudio de Investigación TFM</h1>
+                    <p class="text-sm text-slate-500">Universidad Francisco de Vitoria</p>
+                </div>
+                <span id="indicador-paso" class="text-xs font-semibold uppercase tracking-wider bg-blue-50 text-blue-800 px-3 py-1 rounded-full self-start md:self-center">
+                    Paso 1: Consentimiento
+                </span>
+            </div>
+            <div class="w-full bg-slate-200 rounded-full h-2.5">
+                <div id="barra-progreso" class="bg-blue-600 h-2.5 rounded-full transition-all duration-500" style="width: 15%"></div>
+            </div>
+        </header>
+
+        <!-- Alerta Global de Validación -->
+        <div id="alerta-validacion" class="hidden-section bg-red-50 border-l-4 border-red-600 text-red-800 p-4 rounded shadow-sm">
+            <p class="font-bold text-sm">Faltan respuestas obligatorias</p>
+            <p id="alerta-validacion-texto" class="text-xs mt-1">Por favor, complete las preguntas señaladas en rojo antes de continuar.</p>
+        </div>
+
+        <form id="form-estudio" onsubmit="event.preventDefault();">
+
+            <!-- PANEL 1: CONSENTIMIENTO INFORMADO -->
+            <section id="panel-consentimiento" class="bg-white p-6 md:p-8 rounded-xl shadow-md border-t-4 border-blue-600 smooth-transition">
+                <h2 class="text-xl font-bold mb-4 text-slate-800">Consentimiento Informado</h2>
+                
+                <div class="prose prose-sm text-slate-600 mb-6 space-y-3 text-sm leading-relaxed">
+                    <p>Le invitamos a participar en este estudio de investigación, parte de un Trabajo de Fin de Máster (TFM). Su participación es totalmente voluntaria y anónima.</p>
+                    <p>En cumplimiento con el Reglamento General de Protección de Datos (RGPD) de la UE y la Ley Orgánica 3/2018 de Protección de Datos Personales y garantía de los derechos digitales (LOPDGDD), le informamos de lo siguiente:</p>
+                    <ul class="list-disc pl-5 space-y-1.5 bg-slate-50 p-4 rounded-lg border border-slate-200">
+                        <li><strong>Responsable:</strong> Iván Ruiz Diez-Madroñero.</li>
+                        <li><strong>Finalidad:</strong> “Bajo presión dentro y fuera del ring: Análisis comparativo de la salud mental entre practicantes de deportes de artes marciales/deportes de combate, deportistas de otras modalidades y población sedentaria”.</li>
+                        <li><strong>Legitimación:</strong> Consentimiento expreso del interesado.</li>
+                        <li><strong>Destinatarios:</strong> Los datos son estrictamente confidenciales y no se cederán a terceros. Solo se utilizarán de forma agregada para fines académicos.</li>
+                        <li><strong>Derechos:</strong> Puede ejercer sus derechos de acceso, rectificación, supresión, limitación y oposición en cualquier momento contactando a: <strong>9505363@alumnos.ufv.es</strong></li>
+                    </ul>
+                </div>
+
+                <div id="box-consent" class="p-4 rounded-lg border border-slate-200 bg-slate-50 mb-4">
+                    <p class="font-semibold mb-3 text-slate-800">¿Acepta participar en este estudio?</p>
+                    <div class="flex flex-wrap gap-6">
+                        <label class="inline-flex items-center cursor-pointer">
+                            <input type="radio" name="consent" value="si" class="form-radio text-blue-600 h-5 w-5" onchange="manejarConsentimiento()">
+                            <span class="ml-2 font-medium">Sí consiento</span>
+                        </label>
+                        <label class="inline-flex items-center cursor-pointer">
+                            <input type="radio" name="consent" value="no" class="form-radio text-red-600 h-5 w-5" onchange="manejarConsentimiento()">
+                            <span class="ml-2 font-medium">No consiento</span>
+                        </label>
+                    </div>
+                </div>
+
+                <div id="msg-no-consent" class="hidden-section mt-4 p-5 bg-red-50 text-red-900 border border-red-200 rounded-lg text-center">
+                    <p class="font-bold mb-1">Su respuesta ha sido registrada.</p>
+                    <p class="text-sm">Gracias por su tiempo, puede abandonar esta página.</p>
+                </div>
+
+                <div id="id-participante-section" class="hidden-section mt-6 p-5 bg-blue-50 border border-blue-200 rounded-lg">
+                    <label for="participante_id" class="block font-semibold text-blue-950 mb-2">ID de participante (Últimos 3 dígitos del DNI)</label>
+                    <p class="text-xs text-slate-600 mb-3 leading-relaxed">Para mantener su anonimato en este estudio, únicamente se le podrá identificar con las 3 últimas cifras de su DNI. Si en algún momento quiere conocer sus resultados o limitar su participación, así como que no se tenga en cuenta, escriba al correo <strong>9505363@alumnos.ufv.es</strong> con el asunto de sus últimos 3 dígitos del DNI y lo que le gustaría que se hiciera con sus datos.</p>
+                    <input type="text" id="participante_id" maxlength="3" pattern="[0-9]{3}" placeholder="Ej: 123" class="w-32 p-2.5 border border-blue-300 rounded-lg bg-white font-mono text-center text-lg focus:ring-2 focus:ring-blue-500">
+                    <div class="mt-6 flex justify-end">
+                        <button type="button" onclick="irAPanel('panel-sociodemografico')" class="bg-blue-600 text-white font-semibold py-2.5 px-6 rounded-lg hover:bg-blue-700 transition shadow-sm">
+                            Continuar →
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- PANEL 2: DATOS SOCIODEMOGRÁFICOS -->
+            <section id="panel-sociodemografico" class="hidden-section bg-white p-6 md:p-8 rounded-xl shadow-md border-t-4 border-emerald-600 smooth-transition">
+                <h2 class="text-xl font-bold mb-6 text-slate-800">Datos Sociodemográficos</h2>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-5 mb-6">
+                    <div id="box-edad" class="p-3 rounded-lg border border-slate-200">
+                        <label for="edad" class="block font-semibold mb-1.5 text-sm">Edad (años)</label>
+                        <input type="number" id="edad" min="18" max="99" class="w-full p-2.5 border border-slate-300 rounded-lg" placeholder="Ej: 25">
+                    </div>
+                    <div id="box-genero" class="p-3 rounded-lg border border-slate-200">
+                        <label for="genero" class="block font-semibold mb-1.5 text-sm">Género</label>
+                        <select id="genero" class="w-full p-2.5 border border-slate-300 rounded-lg bg-white">
+                            <option value="">Seleccione...</option>
+                            <option value="hombre">Hombre</option>
+                            <option value="mujer">Mujer</option>
+                            <option value="otro">Otro</option>
+                            <option value="prefiero_no_decir">Prefiero no decirlo</option>
+                        </select>
+                    </div>
+                    <div id="box-estudios" class="p-3 rounded-lg border border-slate-200">
+                        <label for="estudios" class="block font-semibold mb-1.5 text-sm">Nivel de estudios</label>
+                        <select id="estudios" class="w-full p-2.5 border border-slate-300 rounded-lg bg-white">
+                            <option value="">Seleccione...</option>
+                            <option value="primarios">Estudios primarios</option>
+                            <option value="secundarios">Estudios secundarios / Bachillerato</option>
+                            <option value="fp">Formación Profesional (Grado Medio/Superior)</option>
+                            <option value="universitarios">Estudios Universitarios (Grado)</option>
+                            <option value="postgrado">Postgrado (Máster, Doctorado)</option>
+                        </select>
+                    </div>
+                    <div id="box-estado_civil" class="p-3 rounded-lg border border-slate-200">
+                        <label for="estado_civil" class="block font-semibold mb-1.5 text-sm">Estado civil</label>
+                        <select id="estado_civil" class="w-full p-2.5 border border-slate-300 rounded-lg bg-white">
+                            <option value="">Seleccione...</option>
+                            <option value="soltero">Soltero/a</option>
+                            <option value="casado">Casado/a o en pareja</option>
+                            <option value="divorciado">Divorciado/a o separado/a</option>
+                            <option value="viudo">Viudo/a</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div id="box-tipo_deporte" class="mb-5 p-4 rounded-lg border border-slate-200 bg-slate-50">
+                    <label class="block font-semibold mb-3 text-slate-800">¿Practica algún deporte de los siguientes?</label>
+                    <div class="space-y-3">
+                        <label class="flex items-start cursor-pointer p-2.5 rounded-lg bg-white border border-slate-200 hover:border-emerald-400">
+                            <input type="radio" name="tipo_deporte" value="opcion1" class="mt-1 form-radio text-emerald-600 h-4 w-4" onchange="manejarDeporte()">
+                            <span class="ml-3 text-sm text-slate-700">Practico deportes de contacto o artes marciales (Boxeo, Jiu-Jitsu, MMA, Kickboxing, Judo, etc.) al menos 2 veces por semana.</span>
+                        </label>
+                        <label class="flex items-start cursor-pointer p-2.5 rounded-lg bg-white border border-slate-200 hover:border-emerald-400">
+                            <input type="radio" name="tipo_deporte" value="opcion2" class="mt-1 form-radio text-emerald-600 h-4 w-4" onchange="manejarDeporte()">
+                            <span class="ml-3 text-sm text-slate-700">Practico otras disciplinas deportivas (Gimnasio/Musculación, Crossfit, Running, Fútbol, Natación, Ciclismo, etc.) al menos 2 veces por semana, pero NO artes marciales.</span>
+                        </label>
+                        <label class="flex items-start cursor-pointer p-2.5 rounded-lg bg-white border border-slate-200 hover:border-emerald-400">
+                            <input type="radio" name="tipo_deporte" value="opcion3" class="mt-1 form-radio text-emerald-600 h-4 w-4" onchange="manejarDeporte()">
+                            <span class="ml-3 text-sm text-slate-700">No realizo deporte o actividad física estructurada de forma regular (menos de 20 minutos semanales de ejercicio planificado).</span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Preguntas adicionales solo para Opción 1 y Opción 2 -->
+                <div id="preguntas-deporte-extra" class="hidden-section bg-emerald-50/60 p-5 rounded-lg border border-emerald-200 space-y-5">
+                    <div id="box-tiempo_practica" class="p-3 bg-white rounded-lg border border-slate-200">
+                        <label class="block font-semibold text-sm mb-2">¿Cuánto tiempo lleva practicando este deporte?</label>
+                        <div class="space-y-1.5 text-sm">
+                            <label class="block cursor-pointer"><input type="radio" name="tiempo_practica" value="menos_6m" class="mr-2">Menos de 6 meses.</label>
+                            <label class="block cursor-pointer"><input type="radio" name="tiempo_practica" value="6m_2a" class="mr-2">Entre 6 meses y 2 años.</label>
+                            <label class="block cursor-pointer"><input type="radio" name="tiempo_practica" value="2a_5a" class="mr-2">Entre 2 y 5 años.</label>
+                            <label class="block cursor-pointer"><input type="radio" name="tiempo_practica" value="mas_5a" class="mr-2">Más de 5 años.</label>
+                        </div>
+                    </div>
+                    <div id="box-horas_semana" class="p-3 bg-white rounded-lg border border-slate-200">
+                        <label class="block font-semibold text-sm mb-2">¿Cuántas horas entrena a la semana aproximadamente?</label>
+                        <div class="space-y-1.5 text-sm">
+                            <label class="block cursor-pointer"><input type="radio" name="horas_semana" value="menos_3h" class="mr-2">Menos de 3 horas a la semana.</label>
+                            <label class="block cursor-pointer"><input type="radio" name="horas_semana" value="3h_6h" class="mr-2">Entre 3 y 6 horas a la semana.</label>
+                            <label class="block cursor-pointer"><input type="radio" name="horas_semana" value="mas_6h" class="mr-2">Más de 6 horas a la semana.</label>
+                        </div>
+                    </div>
+                    <div id="box-nivel_competitivo" class="p-3 bg-white rounded-lg border border-slate-200">
+                        <label class="block font-semibold text-sm mb-2">Nivel competitivo</label>
+                        <div class="space-y-1.5 text-sm">
+                            <label class="block cursor-pointer"><input type="radio" name="nivel_competitivo" value="recreativo" class="mr-2">Recreativo (Salud, Hobby y mantenimiento).</label>
+                            <label class="block cursor-pointer"><input type="radio" name="nivel_competitivo" value="alto_rendimiento" class="mr-2">Alto rendimiento (Compito o me preparo activamente para competir a nivel amateur/profesional).</label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mt-8 flex justify-between">
+                    <button type="button" onclick="irAPanel('panel-consentimiento', true)" class="bg-slate-200 text-slate-700 font-semibold py-2.5 px-5 rounded-lg hover:bg-slate-300 transition">← Anterior</button>
+                    <button type="button" onclick="irAPanel('panel-ghq')" class="bg-blue-600 text-white font-semibold py-2.5 px-6 rounded-lg hover:bg-blue-700 transition shadow-sm">Siguiente →</button>
+                </div>
+            </section>
+
+            <!-- PANEL 3: GHQ-12 -->
+            <section id="panel-ghq" class="hidden-section bg-white p-6 md:p-8 rounded-xl shadow-md border-t-4 border-indigo-600 smooth-transition">
+                <div class="mb-6 p-4 bg-indigo-50 border-l-4 border-indigo-500 rounded-r-lg">
+                    <p class="text-xs font-bold uppercase tracking-wider text-indigo-800 mb-1">¿Sabías qué?</p>
+                    <p class="text-sm text-indigo-950">La actividad física regular estimula la liberación de endorfinas y factor neurotrófico derivado del cerebro (BDNF), ayudando a regular el estrés cotidiano.</p>
+                </div>
+
+                <h2 class="text-2xl font-bold text-slate-800 mb-1">GHQ-12</h2>
+                <p class="text-xs text-slate-600 mb-6">Lea cuidadosamente estas preguntas. Queremos saber si ha tenido algún problema médico y cómo ha sido su salud en general durante las últimas semanas.</p>
+
+                <div id="contenedor-ghq" class="space-y-4"></div>
+
+                <div class="mt-8 flex justify-between">
+                    <button type="button" onclick="irAPanel('panel-sociodemografico', true)" class="bg-slate-200 text-slate-700 font-semibold py-2.5 px-5 rounded-lg hover:bg-slate-300 transition">← Anterior</button>
+                    <button type="button" onclick="irAPanel('panel-swemwbs')" class="bg-blue-600 text-white font-semibold py-2.5 px-6 rounded-lg hover:bg-blue-700 transition shadow-sm">Siguiente →</button>
+                </div>
+            </section>
+
+            <!-- PANEL 4: SWEMWBS (+ Control 1 camuflado) -->
+            <section id="panel-swemwbs" class="hidden-section bg-white p-6 md:p-8 rounded-xl shadow-md border-t-4 border-sky-600 smooth-transition">
+                <div class="mb-6 p-4 bg-sky-50 border-l-4 border-sky-500 rounded-r-lg">
+                    <p class="text-xs font-bold uppercase tracking-wider text-sky-800 mb-1">Dato curioso sobre salud mental</p>
+                    <p class="text-sm text-sky-950">El sueño reparador consolida la memoria emocional: durante la fase REM, el cerebro procesa experiencias estresantes reduciendo su carga afectiva.</p>
+                </div>
+
+                <h2 class="text-2xl font-bold text-slate-800 mb-1">SWEMWBS</h2>
+                <p class="text-xs text-slate-600 mb-6">Por favor, marque la casilla que mejor describa su experiencia durante las últimas dos semanas.</p>
+
+                <div id="contenedor-swemwbs" class="space-y-4"></div>
+
+                <div class="mt-8 flex justify-between">
+                    <button type="button" onclick="irAPanel('panel-ghq', true)" class="bg-slate-200 text-slate-700 font-semibold py-2.5 px-5 rounded-lg hover:bg-slate-300 transition">← Anterior</button>
+                    <button type="button" onclick="irAPanel('panel-erq')" class="bg-blue-600 text-white font-semibold py-2.5 px-6 rounded-lg hover:bg-blue-700 transition shadow-sm">Siguiente →</button>
+                </div>
+            </section>
+
+            <!-- PANEL 5: ERQ -->
+            <section id="panel-erq" class="hidden-section bg-white p-6 md:p-8 rounded-xl shadow-md border-t-4 border-teal-600 smooth-transition">
+                <div class="mb-6 p-4 bg-teal-50 border-l-4 border-teal-500 rounded-r-lg">
+                    <p class="text-xs font-bold uppercase tracking-wider text-teal-800 mb-1">Dato curioso sobre psicología</p>
+                    <p class="text-sm text-teal-950">Reinterpretar una situación difícil desde otra perspectiva activa la corteza prefrontal y disminuye la reactividad de la amígdala en cuestión de segundos.</p>
+                </div>
+
+                <h2 class="text-2xl font-bold text-slate-800 mb-1">ERQ</h2>
+                <p class="text-xs text-slate-600 mb-6">Indique el grado de acuerdo o desacuerdo con las siguientes afirmaciones (1 = Totalmente en desacuerdo, 7 = Totalmente de acuerdo).</p>
+
+                <div id="contenedor-erq" class="space-y-4"></div>
+
+                <div class="mt-8 flex justify-between">
+                    <button type="button" onclick="irAPanel('panel-swemwbs', true)" class="bg-slate-200 text-slate-700 font-semibold py-2.5 px-5 rounded-lg hover:bg-slate-300 transition">← Anterior</button>
+                    <button type="button" onclick="irAPanel('panel-dufss')" class="bg-blue-600 text-white font-semibold py-2.5 px-6 rounded-lg hover:bg-blue-700 transition shadow-sm">Siguiente →</button>
+                </div>
+            </section>
+
+            <!-- PANEL 6: DUFSS-11 (+ Control 2 camuflado) -->
+            <section id="panel-dufss" class="hidden-section bg-white p-6 md:p-8 rounded-xl shadow-md border-t-4 border-purple-600 smooth-transition">
+                <div class="mb-6 p-4 bg-purple-50 border-l-4 border-purple-500 rounded-r-lg">
+                    <p class="text-xs font-bold uppercase tracking-wider text-purple-800 mb-1">Dato curioso sobre bienestar</p>
+                    <p class="text-sm text-purple-950">Contar con al menos una relación de confianza sólida actúa como un amortiguador fisiológico frente al cortisol ante eventos de alta presión.</p>
+                </div>
+
+                <h2 class="text-2xl font-bold text-slate-800 mb-1">DUFSS-11</h2>
+                <p class="text-xs text-slate-600 mb-6">Por favor, indique el grado de apoyo que siente que recibe en su vida cotidiana.</p>
+
+                <div id="contenedor-dufss" class="space-y-4"></div>
+
+                <div class="mt-8 flex justify-between">
+                    <button type="button" onclick="irAPanel('panel-erq', true)" class="bg-slate-200 text-slate-700 font-semibold py-2.5 px-5 rounded-lg hover:bg-slate-300 transition">← Anterior</button>
+                    <button type="button" id="btn-siguiente-dufss" onclick="avanzarDesdeDufss()" class="bg-blue-600 text-white font-semibold py-2.5 px-6 rounded-lg hover:bg-blue-700 transition shadow-sm">Siguiente →</button>
+                </div>
+            </section>
+
+            <!-- PANEL 7: EAS (SOLO OPCIONES 1 Y 2) -->
+            <section id="panel-eas" class="hidden-section bg-white p-6 md:p-8 rounded-xl shadow-md border-t-4 border-fuchsia-600 smooth-transition">
+                <div class="mb-6 p-4 bg-fuchsia-50 border-l-4 border-fuchsia-500 rounded-r-lg">
+                    <p class="text-xs font-bold uppercase tracking-wider text-fuchsia-800 mb-1">Dato curioso sobre deporte</p>
+                    <p class="text-sm text-fuchsia-950">En el contexto deportivo, la calidad percibida del respaldo del entorno cercano reduce significativamente el riesgo de agotamiento emocional.</p>
+                </div>
+
+                <h2 class="text-2xl font-bold text-slate-800 mb-1">EAS</h2>
+                <p class="text-xs text-slate-600 mb-6">Valore de 1 (Muy en desacuerdo) a 5 (Muy de acuerdo) las siguientes cuestiones referidas a su entorno deportivo.</p>
+
+                <div id="contenedor-eas" class="space-y-4"></div>
+
+                <div class="mt-8 flex justify-between">
+                    <button type="button" onclick="irAPanel('panel-dufss', true)" class="bg-slate-200 text-slate-700 font-semibold py-2.5 px-5 rounded-lg hover:bg-slate-300 transition">← Anterior</button>
+                    <button type="button" onclick="irAPanel('panel-pad22')" class="bg-blue-600 text-white font-semibold py-2.5 px-6 rounded-lg hover:bg-blue-700 transition shadow-sm">Siguiente →</button>
+                </div>
+            </section>
+
+            <!-- PANEL 8: PROPENSION DE LESIÓN - PAD-22 (SOLO OPCIONES 1 Y 2) -->
+            <section id="panel-pad22" class="hidden-section bg-white p-6 md:p-8 rounded-xl shadow-md border-t-4 border-rose-600 smooth-transition">
+                <div class="mb-6 p-4 bg-rose-50 border-l-4 border-rose-500 rounded-r-lg">
+                    <p class="text-xs font-bold uppercase tracking-wider text-rose-800 mb-1">Dato curioso sobre psicología del deporte</p>
+                    <p class="text-sm text-rose-950">La atención focalizada y la gestión adecuada del estrés competitivo ayudan a reducir la tensión muscular innecesaria durante la práctica deportiva.</p>
+                </div>
+
+                <h2 class="text-2xl font-bold text-slate-800 mb-1">Propensión de lesión — PAD-22</h2>
+                <p class="text-xs text-slate-600 mb-6">Lee atentamente las cuestiones y responde según la escala de valoración de 1 (Muy en desacuerdo) a 6 (Muy de acuerdo).</p>
+
+                <div id="contenedor-pad22" class="space-y-4"></div>
+
+                <div class="mt-8 flex justify-between">
+                    <button type="button" onclick="irAPanel('panel-eas', true)" class="bg-slate-200 text-slate-700 font-semibold py-2.5 px-5 rounded-lg hover:bg-slate-300 transition">← Anterior</button>
+                    <button type="button" onclick="finalizarYEnviar()" class="bg-emerald-600 text-white font-bold py-3 px-7 rounded-lg hover:bg-emerald-700 transition shadow-md">Finalizar y Enviar Respuestas</button>
+                </div>
+            </section>
+
+            <!-- PANEL FINAL: FEEDBACK Y DESPEDIDA -->
+            <section id="panel-final" class="hidden-section bg-white p-6 md:p-8 rounded-xl shadow-md border-t-4 border-emerald-600 space-y-6">
+                <div class="text-center">
+                    <div class="inline-flex items-center justify-center w-12 h-12 rounded-full bg-emerald-100 text-emerald-700 mb-3 font-bold text-xl">✓</div>
+                    <h2 class="text-2xl font-bold text-slate-900">Gracias por su colaboración</h2>
+                    <p class="text-sm text-slate-600 mt-1">Sus respuestas han sido registradas correctamente. Puede abandonar la página cuando lo desee.</p>
+                </div>
+
+                <!-- Resumen orientativo de puntuaciones -->
+                <div class="bg-slate-50 p-5 rounded-xl border border-slate-200">
+                    <h3 class="text-base font-bold text-slate-800 mb-3">Resumen orientativo de sus resultados</h3>
+                    <div id="resumen-resultados" class="grid grid-cols-1 md:grid-cols-2 gap-3 text-sm"></div>
+                </div>
+
+                <!-- Alerta condicional si existen indicadores preocupantes -->
+                <div id="alerta-salud-profesional" class="hidden-section bg-amber-50 border-l-4 border-amber-500 p-5 rounded-r-xl text-amber-950 space-y-2">
+                    <h3 class="font-bold text-base text-amber-900">Recomendación de cuidado y consulta profesional</h3>
+                    <p id="texto-recomendacion-profesional" class="text-sm leading-relaxed"></p>
+                    <p class="text-xs text-amber-800 pt-1">Nota: Estos resultados tienen carácter meramente orientativo y académico; no constituyen un diagnóstico clínico.</p>
+                </div>
+
+                <!-- Contacto final -->
+                <div class="text-center pt-4 border-t border-slate-200 text-xs text-slate-600">
+                    <p>Si desea recibir más información sobre el estudio o consultar cualquier aspecto relacionado con sus datos, puede escribir al correo:</p>
+                    <p class="font-bold text-blue-900 text-sm mt-1">9505363@alumnos.ufv.es</p>
+                </div>
+            </section>
+
+        </form>
+    </div>
+
+    <script>
+        // =========================================================================
+        // CONFIGURACIÓN DE GOOGLE SHEETS (Pega aquí tu URL /exec de Apps Script)
+        // =========================================================================
+        const GOOGLE_SCRIPT_URL = 'PEGA_AQUI_TU_URL_DE_GOOGLE_APPS_SCRIPT';
+
+        let timestampInicioTotal = null;
+        let timestampInicioCuestionarios = null;
+
+        // =========================================================================
+        // DEFINICIÓN DE ÍTEMS DE CADA INSTRUMENTO
+        // =========================================================================
+        const itemsGHQ12 = [
+            { text: "1. ¿Ha podido concentrarse bien en lo que hace?", opts: ["Mejor que lo habitual", "Igual que lo habitual", "Menos que lo habitual", "Mucho menos que lo habitual"] },
+            { text: "2. ¿Sus preocupaciones le han hecho perder mucho sueño?", opts: ["No, en absoluto", "No más que lo habitual", "Bastante más que lo habitual", "Mucho más que lo habitual"] },
+            { text: "3. ¿Ha sentido que está jugando un papel útil en la vida?", opts: ["Más que lo habitual", "Igual que lo habitual", "Menos útil que lo habitual", "Mucho menos útil"] },
+            { text: "4. ¿Se ha sentido capaz de tomar decisiones?", opts: ["Más capaz que lo habitual", "Igual que lo habitual", "Menos capaz que lo habitual", "Mucho menos capaz"] },
+            { text: "5. ¿Se ha sentido constantemente agobiado y en tensión?", opts: ["No, en absoluto", "No más que lo habitual", "Bastante más que lo habitual", "Mucho más que lo habitual"] },
+            { text: "6. ¿Ha sentido que no puede superar sus dificultades?", opts: ["No, en absoluto", "No más que lo habitual", "Bastante más que lo habitual", "Mucho más que lo habitual"] },
+            { text: "7. ¿Ha sido capaz de disfrutar sus actividades normales de cada día?", opts: ["Más que lo habitual", "Igual que lo habitual", "Menos que lo habitual", "Mucho menos"] },
+            { text: "8. ¿Ha sido capaz de hacer frente a sus problemas?", opts: ["Más capaz que lo habitual", "Igual que lo habitual", "Menos capaz que lo habitual", "Mucho menos capaz"] },
+            { text: "9. ¿Se ha sentido poco feliz y deprimido?", opts: ["No, en absoluto", "No más que lo habitual", "Bastante más que lo habitual", "Mucho más que lo habitual"] },
+            { text: "10. ¿Ha perdido confianza en sí mismo?", opts: ["No, en absoluto", "No más que lo habitual", "Bastante más que lo habitual", "Mucho más que lo habitual"] },
+            { text: "11. ¿Ha pensado que usted es una persona que no vale para nada?", opts: ["No, en absoluto", "No más que lo habitual", "Bastante más que lo habitual", "Mucho más que lo habitual"] },
+            { text: "12. ¿Se siente razonablemente feliz considerando todas las circunstancias?", opts: ["Más feliz que lo habitual", "Aproximadamente lo mismo que lo habitual", "Menos feliz que lo habitual", "Mucho menos que lo habitual"] }
+        ];
+
+        const itemsSWEMWBS = [
+            { name: "sw_1", text: "1. Me he sentido optimista sobre el futuro" },
+            { name: "sw_2", text: "2. Me he sentido útil" },
+            { name: "sw_3", text: "3. Me he sentido relajado/a" },
+            { name: "sw_4", text: "4. He afrontado bien los problemas" },
+            { name: "ctrl_1", text: "5. Si estás leyendo atentamente esto, tienes que dejar esta pregunta en blanco", isControl: true },
+            { name: "sw_5", text: "6. He podido pensar con claridad" },
+            { name: "sw_6", text: "7. Me he sentido cercano/a a otras personas" },
+            { name: "sw_7", text: "8. He sido capaz de tomar mis propias decisiones sobre las cosas" }
+        ];
+
+        const itemsERQ = [
+            "1. Cuando quiero sentir más emociones positivas (como alegría o diversión), cambio lo que estoy pensando.",
+            "2. Guardo mis emociones para mí mismo.",
+            "3. Cuando quiero sentir menos emociones negativas (como tristeza o enfado), cambio lo que estoy pensando.",
+            "4. Cuando estoy sintiendo emociones positivas, tengo cuidado de no expresarlas.",
+            "5. Cuando me enfrento a una situación estresante, me obligo a pensar en ella de una manera que me ayude a mantener la calma.",
+            "6. Controlo mis emociones no expresándolas.",
+            "7. Cuando quiero sentir más emociones positivas, cambio la forma en que pienso sobre la situación.",
+            "8. Controlo mis emociones cambiando la forma de pensar sobre la situación en la que me encuentro.",
+            "9. Cuando estoy sintiendo emociones negativas, me aseguro de no expresarlas.",
+            "10. Cuando quiero sentir menos emociones negativas, cambio la forma en que pienso sobre la situación."
+        ];
+
+        const itemsDUFSS = [
+            { name: "duf_1", text: "1. Recibo visitas de mis amigos y familiares" },
+            { name: "duf_2", text: "2. Recibo ayuda en asuntos relacionados con mi casa" },
+            { name: "duf_3", text: "3. Recibo elogios y reconocimientos cuando hago bien mi trabajo" },
+            { name: "duf_4", text: "4. Cuento con personas que se preocupan de lo que me sucede" },
+            { name: "duf_5", text: "5. Recibo amor y afecto" },
+            { name: "duf_6", text: "6. Tengo la posibilidad de hablar con alguien de mis problemas en el trabajo o en la casa" },
+            { name: "ctrl_2", text: "7. Si estás leyendo atentamente esta pregunta vota negativamente con un 1 esta pregunta", isControl: true },
+            { name: "duf_7", text: "8. Tengo la posibilidad de hablar con alguien de mis problemas personales y familiares" },
+            { name: "duf_8", text: "9. Tengo la posibilidad de hablar con alguien de mis problemas económicos" },
+            { name: "duf_9", text: "10. Recibo invitaciones para distraerme y salir con otras personas" },
+            { name: "duf_10", text: "11. Recibo consejos útiles cuando me ocurre algún acontecimiento importante en mi vida" },
+            { name: "duf_11", text: "12. Recibo ayuda cuando estoy enfermo en la cama" }
+        ];
+
+        const itemsEAS = [
+            "1. Estoy satisfecho con el apoyo de mi gente cuando consigo buenos resultados.",
+            "2. Estoy satisfecho con el apoyo de mi gente cuando me siento enfadado o frustrado por el deporte.",
+            "3. La gente que me rodea me apoya cuando el deporte me exige demasiado.",
+            "4. Mi gente me apoya cuando tengo malos resultados.",
+            "5. Estoy satisfecho con cómo mi gente acepta mis éxitos y fracasos."
+        ];
+
+        const itemsPAD22 = [
+            "1. Tengo capacidades y poderío físico para realizar cualquier actividad deportiva.",
+            "2. Me gusta siempre ser el mejor y sorprender a los demás.",
+            "3. Cuando pierdo me siento muy mal conmigo mismo.",
+            "4. Cuando hago deporte, si no gano, no me divierto.",
+            "5. Necesito superarme para ser el mejor.",
+            "6. Conduzco la bicicleta sin casco.",
+            "7. Hago deporte estando lesionado.",
+            "8. No me importa patinar sin casco ni protecciones.",
+            "9. Suelo soltarme de manos al conducir la bicicleta.",
+            "10. Frecuentemente estoy mal por alguna cuestión relacionada con mi apariencia física.",
+            "11. Mi cuerpo no me transmite sensaciones positivas.",
+            "12. Creo que, comparado con la mayoría, mi cuerpo no parece estar en la mejor forma física.",
+            "13. Me gusta tirarme desde el trampolín más alto de la piscina.",
+            "14. Me gusta explorar un bosque desconocido haciendo senderismo o en bicicleta, aunque pueda perderme.",
+            "15. Me gusta montarme en una montaña rusa.",
+            "16. Siempre soy el primero en ofrecerme para hacer las actividades más arriesgadas.",
+            "17. Algunas veces me gusta hacer cosas que impliquen pequeños sobresaltos.",
+            "18. Me gusta hacer acampada en lugares deshabitados y alejados.",
+            "19. Saltar una valla no conlleva ningún peligro.",
+            "20. Hacer una voltereta en el aire es poco peligroso.",
+            "21. Como nado muy bien, hacer piragüismo sin chaleco-salvavidas no supone ningún riesgo para mí.",
+            "22. Saltar el potro es poco peligroso."
+        ];
+
+        // =========================================================================
+        // RENDERIZADO DINÁMICO DE LOS CUESTIONARIOS
+        // =========================================================================
+        function renderizarPreguntas() {
+            const cGhq = document.getElementById('contenedor-ghq');
+            itemsGHQ12.forEach((item, idx) => {
+                const n = idx + 1;
+                cGhq.innerHTML += `
+                    <div id="box-ghq_${n}" class="p-4 bg-slate-50 rounded-lg border border-slate-200">
+                        <p class="text-sm font-medium text-slate-800 mb-3">${item.text}</p>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-2 text-xs">
+                            ${item.opts.map((opt, val) => `
+                                <label class="flex items-center p-2 bg-white rounded border border-slate-200 cursor-pointer hover:bg-indigo-50">
+                                    <input type="radio" name="ghq_${n}" value="${val}" class="mr-2 text-indigo-600">
+                                    <span>${opt}</span>
+                                </label>
+                            `).join('')}
+                        </div>
+                    </div>`;
+            });
+
+            const cSw = document.getElementById('contenedor-swemwbs');
+            const swOpts = ["1. Nunca", "2. Rara vez", "3. A veces", "4. A menudo", "5. Siempre"];
+            itemsSWEMWBS.forEach(item => {
+                cSw.innerHTML += `
+                    <div id="box-${item.name}" class="p-4 bg-slate-50 rounded-lg border border-slate-200">
+                        <p class="text-sm font-medium text-slate-800 mb-3">${item.text}</p>
+                        <div class="grid grid-cols-2 sm:grid-cols-5 gap-2 text-xs">
+                            ${swOpts.map((opt, i) => `
+                                <label class="flex items-center p-2 bg-white rounded border border-slate-200 cursor-pointer hover:bg-sky-50">
+                                    <input type="radio" name="${item.name}" value="${i + 1}" class="mr-2 text-sky-600" ${item.isControl ? 'onclick="permitirDesmarcar(this)"' : ''}>
+                                    <span>${opt}</span>
+                                </label>
+                            `).join('')}
+                        </div>
+                    </div>`;
+            });
+
+            const cErq = document.getElementById('contenedor-erq');
+            itemsERQ.forEach((text, idx) => {
+                const n = idx + 1;
+                cErq.innerHTML += `
+                    <div id="box-erq_${n}" class="p-4 bg-slate-50 rounded-lg border border-slate-200">
+                        <p class="text-sm font-medium text-slate-800 mb-3">${text}</p>
+                        <div class="flex flex-wrap items-center justify-between gap-2 max-w-xl text-xs">
+                            <span class="text-slate-500 font-medium">Totalmente en desacuerdo</span>
+                            <div class="flex gap-2 sm:gap-3">
+                                ${[1,2,3,4,5,6,7].map(v => `
+                                    <label class="flex flex-col items-center cursor-pointer px-2 py-1 bg-white rounded border border-slate-200 hover:bg-teal-50">
+                                        <span class="mb-1 font-semibold">${v}</span>
+                                        <input type="radio" name="erq_${n}" value="${v}" class="text-teal-600">
+                                    </label>
+                                `).join('')}
+                            </div>
+                            <span class="text-slate-500 font-medium">Totalmente de acuerdo</span>
+                        </div>
+                    </div>`;
+            });
+
+            const cDuf = document.getElementById('contenedor-dufss');
+            const dufOpts = ["1. Mucho menos de lo que deseo", "2. Menos de lo que deseo", "3. Ni mucho ni poco", "4. Casi tanto como deseo", "5. Tanto como deseo"];
+            itemsDUFSS.forEach(item => {
+                cDuf.innerHTML += `
+                    <div id="box-${item.name}" class="p-4 bg-slate-50 rounded-lg border border-slate-200">
+                        <p class="text-sm font-medium text-slate-800 mb-3">${item.text}</p>
+                        <div class="grid grid-cols-1 sm:grid-cols-5 gap-2 text-xs">
+                            ${dufOpts.map((opt, i) => `
+                                <label class="flex items-center p-2 bg-white rounded border border-slate-200 cursor-pointer hover:bg-purple-50">
+                                    <input type="radio" name="${item.name}" value="${i + 1}" class="mr-2 text-purple-600" ${item.isControl ? 'onclick="permitirDesmarcar(this)"' : ''}>
+                                    <span>${opt}</span>
+                                </label>
+                            `).join('')}
+                        </div>
+                    </div>`;
+            });
+
+            const cEas = document.getElementById('contenedor-eas');
+            const easOpts = ["1. Muy en desacuerdo", "2. En desacuerdo", "3. Indiferente", "4. De acuerdo", "5. Muy de acuerdo"];
+            itemsEAS.forEach((text, idx) => {
+                const n = idx + 1;
+                cEas.innerHTML += `
+                    <div id="box-eas_${n}" class="p-4 bg-slate-50 rounded-lg border border-slate-200">
+                        <p class="text-sm font-medium text-slate-800 mb-3">${text}</p>
+                        <div class="grid grid-cols-1 sm:grid-cols-5 gap-2 text-xs">
+                            ${easOpts.map((opt, i) => `
+                                <label class="flex items-center p-2 bg-white rounded border border-slate-200 cursor-pointer hover:bg-fuchsia-50">
+                                    <input type="radio" name="eas_${n}" value="${i + 1}" class="mr-2 text-fuchsia-600">
+                                    <span>${opt}</span>
+                                </label>
+                            `).join('')}
+                        </div>
+                    </div>`;
+            });
+
+            const cPad = document.getElementById('contenedor-pad22');
+            itemsPAD22.forEach((text, idx) => {
+                const n = idx + 1;
+                cPad.innerHTML += `
+                    <div id="box-pad_${n}" class="p-4 bg-slate-50 rounded-lg border border-slate-200 flex flex-col md:flex-row md:items-center justify-between gap-3">
+                        <p class="text-sm font-medium text-slate-800">${text}</p>
+                        <div class="flex items-center gap-2 shrink-0 text-xs">
+                            <span class="text-slate-400">1</span>
+                            ${[1,2,3,4,5,6].map(v => `
+                                <label class="flex flex-col items-center cursor-pointer px-2 py-1 bg-white rounded border border-slate-200 hover:bg-rose-50">
+                                    <span class="font-semibold">${v}</span>
+                                    <input type="radio" name="pad_${n}" value="${v}" class="text-rose-600">
+                                </label>
+                            `).join('')}
+                            <span class="text-slate-400">6</span>
+                        </div>
+                    </div>`;
+            });
+        }
+
+        function permitirDesmarcar(radio) {
+            if (radio.dataset.checked === "true") {
+                radio.checked = false;
+                radio.dataset.checked = "false";
+            } else {
+                document.querySelectorAll(`input[name="${radio.name}"]`).forEach(r => r.dataset.checked = "false");
+                radio.dataset.checked = "true";
+            }
+        }
+
+        // =========================================================================
+        // NAVEGACIÓN Y VALIDACIÓN POR PANELES
+        // =========================================================================
+        const todosLosPaneles = [
+            'panel-consentimiento', 'panel-sociodemografico', 'panel-ghq',
+            'panel-swemwbs', 'panel-erq', 'panel-dufss', 'panel-eas',
+            'panel-pad22', 'panel-final'
+        ];
+
+        function limpiarErrores() {
+            document.getElementById('alerta-validacion').style.display = 'none';
+            document.querySelectorAll('.item-error').forEach(el => el.classList.remove('item-error'));
+        }
+
+        function marcarError(elementId) {
+            const el = document.getElementById(elementId);
+            if (el) el.classList.add('item-error');
+        }
+
+        function validarPanelActual(panelId) {
+            limpiarErrores();
+            let primerError = null;
+            let faltantes = 0;
+
+            const registrarFalta = (boxId) => {
+                marcarError(boxId);
+                faltantes++;
+                if (!primerError) primerError = document.getElementById(boxId);
+            };
+
+            if (panelId === 'panel-consentimiento') {
+                const consent = document.querySelector('input[name="consent"]:checked');
+                if (!consent || consent.value !== 'si') {
+                    registrarFalta('box-consent');
+                }
+                const pid = document.getElementById('participante_id').value.trim();
+                if (!/^[0-9]{3}$/.test(pid)) {
+                    registrarFalta('id-participante-section');
+                }
+            } else if (panelId === 'panel-sociodemografico') {
+                const edad = document.getElementById('edad').value;
+                if (!edad || edad < 18 || edad > 99) registrarFalta('box-edad');
+                if (!document.getElementById('genero').value) registrarFalta('box-genero');
+                if (!document.getElementById('estudios').value) registrarFalta('box-estudios');
+                if (!document.getElementById('estado_civil').value) registrarFalta('box-estado_civil');
+
+                const dep = document.querySelector('input[name="tipo_deporte"]:checked');
+                if (!dep) {
+                    registrarFalta('box-tipo_deporte');
+                } else if (dep.value === 'opcion1' || dep.value === 'opcion2') {
+                    if (!document.querySelector('input[name="tiempo_practica"]:checked')) registrarFalta('box-tiempo_practica');
+                    if (!document.querySelector('input[name="horas_semana"]:checked')) registrarFalta('box-horas_semana');
+                    if (!document.querySelector('input[name="nivel_competitivo"]:checked')) registrarFalta('box-nivel_competitivo');
+                }
+            } else if (panelId === 'panel-ghq') {
+                for (let i = 1; i <= 12; i++) {
+                    if (!document.querySelector(`input[name="ghq_${i}"]:checked`)) registrarFalta(`box-ghq_${i}`);
+                }
+            } else if (panelId === 'panel-swemwbs') {
+                for (let i = 1; i <= 7; i++) {
+                    if (!document.querySelector(`input[name="sw_${i}"]:checked`)) registrarFalta(`box-sw_${i}`);
+                }
+            } else if (panelId === 'panel-erq') {
+                for (let i = 1; i <= 10; i++) {
+                    if (!document.querySelector(`input[name="erq_${i}"]:checked`)) registrarFalta(`box-erq_${i}`);
+                }
+            } else if (panelId === 'panel-dufss') {
+                for (let i = 1; i <= 11; i++) {
+                    if (!document.querySelector(`input[name="duf_${i}"]:checked`)) registrarFalta(`box-duf_${i}`);
+                }
+            } else if (panelId === 'panel-eas') {
+                for (let i = 1; i <= 5; i++) {
+                    if (!document.querySelector(`input[name="eas_${i}"]:checked`)) registrarFalta(`box-eas_${i}`);
+                }
+            } else if (panelId === 'panel-pad22') {
+                for (let i = 1; i <= 22; i++) {
+                    if (!document.querySelector(`input[name="pad_${i}"]:checked`)) registrarFalta(`box-pad_${i}`);
+                }
+            }
+
+            if (faltantes > 0) {
+                const alerta = document.getElementById('alerta-validacion');
+                document.getElementById('alerta-validacion-texto').textContent =
+                    `Tiene ${faltantes} pregunta(s) obligatoria(s) sin responder. Por favor, revíselas en rojo antes de continuar.`;
+                alerta.style.display = 'block';
+                if (primerError) primerError.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                return false;
+            }
+            return true;
+        }
+
+        function obtenerPanelActivo() {
+            return todosLosPaneles.find(id => document.getElementById(id).style.display === 'block') || 'panel-consentimiento';
+        }
+
+        function actualizarProgreso(panelId) {
+            const dep = document.querySelector('input[name="tipo_deporte"]:checked');
+            const esDeportista = dep && (dep.value === 'opcion1' || dep.value === 'opcion2');
+            const flujo = esDeportista
+                ? ['panel-consentimiento', 'panel-sociodemografico', 'panel-ghq', 'panel-swemwbs', 'panel-erq', 'panel-dufss', 'panel-eas', 'panel-pad22', 'panel-final']
+                : ['panel-consentimiento', 'panel-sociodemografico', 'panel-ghq', 'panel-swemwbs', 'panel-erq', 'panel-dufss', 'panel-final'];
+
+            const idx = flujo.indexOf(panelId);
+            const pct = Math.round(((idx + 1) / flujo.length) * 100);
+            document.getElementById('barra-progreso').style.width = `${pct}%`;
+            document.getElementById('indicador-paso').textContent = panelId === 'panel-final'
+                ? 'Completado'
+                : `Paso ${idx + 1} de ${flujo.length - 1}`;
+        }
+
+        function irAPanel(destinoId, esRetroceso = false) {
+            const actualId = obtenerPanelActivo();
+            if (!esRetroceso && !validarPanelActual(actualId)) return;
+
+            limpiarErrores();
+            if (destinoId === 'panel-ghq' && !timestampInicioCuestionarios) {
+                timestampInicioCuestionarios = Date.now();
+            }
+
+            todosLosPaneles.forEach(id => document.getElementById(id).style.display = 'none');
+            document.getElementById(destinoId).style.display = 'block';
+            actualizarProgreso(destinoId);
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function manejarConsentimiento() {
+            limpiarErrores();
+            const consent = document.querySelector('input[name="consent"]:checked').value;
+            if (consent === 'no') {
+                document.getElementById('id-participante-section').style.display = 'none';
+                document.getElementById('msg-no-consent').style.display = 'block';
+                enviarDatosAGoogleSheets({
+                    fecha_hora: new Date().toISOString(),
+                    consentimiento: 'NO_CONSIENTO',
+                    tiempo_respuesta_total_seg: 0
+                });
+            } else {
+                if (!timestampInicioTotal) timestampInicioTotal = Date.now();
+                document.getElementById('msg-no-consent').style.display = 'none';
+                document.getElementById('id-participante-section').style.display = 'block';
+            }
+        }
+
+        function manejarDeporte() {
+            const dep = document.querySelector('input[name="tipo_deporte"]:checked').value;
+            const extras = document.getElementById('preguntas-deporte-extra');
+            const btnDufss = document.getElementById('btn-siguiente-dufss');
+
+            if (dep === 'opcion1' || dep === 'opcion2') {
+                extras.style.display = 'block';
+                btnDufss.textContent = 'Siguiente →';
+                btnDufss.className = 'bg-blue-600 text-white font-semibold py-2.5 px-6 rounded-lg hover:bg-blue-700 transition shadow-sm';
+            } else {
+                extras.style.display = 'none';
+                btnDufss.textContent = 'Finalizar y Enviar Respuestas';
+                btnDufss.className = 'bg-emerald-600 text-white font-bold py-3 px-7 rounded-lg hover:bg-emerald-700 transition shadow-md';
+            }
+        }
+
+        function avanzarDesdeDufss() {
+            if (!validarPanelActual('panel-dufss')) return;
+            const dep = document.querySelector('input[name="tipo_deporte"]:checked').value;
+            if (dep === 'opcion1' || dep === 'opcion2') {
+                irAPanel('panel-eas');
+            } else {
+                finalizarYEnviar();
+            }
+        }
+
+        // =========================================================================
+        // CÁLCULO DE TOTALES CORREGIDOS Y FEEDBACK
+        // =========================================================================
+        function getVal(name) {
+            const el = document.querySelector(`input[name="${name}"]:checked`);
+            return el ? parseInt(el.value, 10) : null;
+        }
+
+        function calcularResultados() {
+            const genero = document.getElementById('genero').value;
+            const dep = document.querySelector('input[name="tipo_deporte"]:checked').value;
+            const esDeportista = (dep === 'opcion1' || dep === 'opcion2');
+
+            // 1. GHQ-12 (Likert 0-36 y método GHQ dicotómico 0-0-1-1 -> 0-12)
+            let ghqLikert = 0, ghqDicotomico = 0;
+            for (let i = 1; i <= 12; i++) {
+                const v = getVal(`ghq_${i}`);
+                ghqLikert += v;
+                ghqDicotomico += (v >= 2 ? 1 : 0);
+            }
+
+            // 2. SWEMWBS (Suma bruta 7-35 y transformación métrica Rasch oficial)
+            const tablaRasch = {
+                7: 7.00, 8: 9.51, 9: 11.25, 10: 12.40, 11: 13.33, 12: 14.08, 13: 14.75,
+                14: 15.32, 15: 15.84, 16: 16.36, 17: 16.88, 18: 17.43, 19: 17.98, 20: 18.59,
+                21: 19.25, 22: 19.98, 23: 20.73, 24: 21.54, 25: 22.35, 26: 23.21, 27: 24.11,
+                28: 25.03, 29: 26.02, 30: 27.03, 31: 28.13, 32: 29.31, 33: 30.70, 34: 32.55, 35: 35.00
+            };
+            let swBruto = 0;
+            for (let i = 1; i <= 7; i++) swBruto += getVal(`sw_${i}`);
+            const swMetrico = tablaRasch[swBruto] || swBruto;
+
+            // 3. ERQ (Medias 1-7: Reevaluación cognitiva [1,3,5,7,8,10] y Supresión expresiva [2,4,6,9])
+            const erqReeval = ([1,3,5,7,8,10].reduce((acc, i) => acc + getVal(`erq_${i}`), 0) / 6).toFixed(2);
+            const erqSupres = ([2,4,6,9].reduce((acc, i) => acc + getVal(`erq_${i}`), 0) / 4).toFixed(2);
+
+            // 4. DUFSS-11 (Suma 11-55; punto de corte bajo apoyo < 32)
+            let dufTotal = 0;
+            for (let i = 1; i <= 11; i++) dufTotal += getVal(`duf_${i}`);
+
+            // 5. EAS (Solo deportistas: suma 5-25 y eneatipo por sexo según Pedrosa et al., 2012)
+            let easTotal = '', easEneatipo = '';
+            if (esDeportista) {
+                let s = 0;
+                for (let i = 1; i <= 5; i++) s += getVal(`eas_${i}`);
+                easTotal = s;
+                if (genero === 'mujer') {
+                    if (s <= 7) easEneatipo = 1;
+                    else if (s <= 11) easEneatipo = 2;
+                    else if (s <= 13) easEneatipo = 3;
+                    else if (s === 14) easEneatipo = 4;
+                    else if (s <= 16) easEneatipo = 5;
+                    else if (s <= 19) easEneatipo = 6;
+                    else if (s <= 22) easEneatipo = 7;
+                    else if (s <= 24) easEneatipo = 8;
+                    else easEneatipo = 9;
+                } else {
+                    if (s <= 9) easEneatipo = 1;
+                    else if (s === 10) easEneatipo = 2;
+                    else if (s <= 12) easEneatipo = 3;
+                    else if (s <= 15) easEneatipo = 4;
+                    else if (s <= 17) easEneatipo = 5;
+                    else if (s <= 19) easEneatipo = 6;
+                    else if (s <= 22) easEneatipo = 7;
+                    else if (s <= 24) easEneatipo = 8;
+                    else easEneatipo = 9;
+                }
+            }
+
+            // 6. PAD-22 (Solo deportistas: ítem 1 invertido según Latorre Román & Pantoja Vallejo, 2013)
+            let padTotal = '', padBS = '', padAR = '', padCP = '', padPR = '', padCOMP = '';
+            if (esDeportista) {
+                const p = {};
+                for (let i = 1; i <= 22; i++) p[i] = getVal(`pad_${i}`);
+                const p1Inv = 7 - p[1];
+                padCOMP = p[2] + p[3] + p[4] + p[5];
+                padAR = p[6] + p[7] + p[8] + p[9];
+                padCP = p[10] + p[11] + p[12] + p1Inv;
+                padBS = p[13] + p[14] + p[15] + p[16] + p[17] + p[18];
+                padPR = p[19] + p[20] + p[21] + p[22];
+                padTotal = padCOMP + padAR + padCP + padBS + padPR;
+            }
+
+            return {
+                esDeportista, ghqLikert, ghqDicotomico,
+                swBruto, swMetrico, erqReeval, erqSupres,
+                dufTotal, easTotal, easEneatipo,
+                padTotal, padBS, padAR, padCP, padPR, padCOMP
+            };
+        }
+
+        function mostrarFeedbackFinal(res) {
+            const contenedor = document.getElementById('resumen-resultados');
+            let html = `
+                <div class="p-3 bg-white rounded-lg border border-slate-200">
+                    <span class="text-xs text-slate-500 block">GHQ-12 (Malestar percibido)</span>
+                    <strong class="text-slate-900">${res.ghqDicotomico} / 12</strong> <span class="text-xs text-slate-500">(Likert: ${res.ghqLikert}/36)</span>
+                </div>
+                <div class="p-3 bg-white rounded-lg border border-slate-200">
+                    <span class="text-xs text-slate-500 block">SWEMWBS (Bienestar mental)</span>
+                    <strong class="text-slate-900">${res.swMetrico} / 35</strong> <span class="text-xs text-slate-500">(Bruto: ${res.swBruto}/35)</span>
+                </div>
+                <div class="p-3 bg-white rounded-lg border border-slate-200">
+                    <span class="text-xs text-slate-500 block">ERQ (Regulación emocional)</span>
+                    <span class="text-xs">Reevaluación: <strong>${res.erqReeval}/7</strong> · Supresión: <strong>${res.erqSupres}/7</strong></span>
+                </div>
+                <div class="p-3 bg-white rounded-lg border border-slate-200">
+                    <span class="text-xs text-slate-500 block">DUFSS-11 (Apoyo social percibido)</span>
+                    <strong class="text-slate-900">${res.dufTotal} / 55</strong>
+                </div>
+            `;
+
+            if (res.esDeportista) {
+                html += `
+                    <div class="p-3 bg-white rounded-lg border border-slate-200">
+                        <span class="text-xs text-slate-500 block">EAS (Apoyo social en deporte)</span>
+                        <strong class="text-slate-900">${res.easTotal} / 25</strong> <span class="text-xs text-slate-500">(Eneatipo ${res.easEneatipo}/9)</span>
+                    </div>
+                    <div class="p-3 bg-white rounded-lg border border-slate-200">
+                        <span class="text-xs text-slate-500 block">PAD-22 (Propensión al riesgo deportivo)</span>
+                        <strong class="text-slate-900">${res.padTotal} / 132</strong>
+                    </div>
+                `;
+            }
+            contenedor.innerHTML = html;
+
+            const motivos = [];
+            if (res.ghqDicotomico >= 3 || res.swMetrico < 19.5) {
+                motivos.push("sus puntuaciones en malestar psicológico o bienestar emocional sugieren que podría estar atravesando un periodo de sobrecarga, tensión o desgaste afectivo");
+            }
+            if (res.dufTotal < 32 || (res.esDeportista && res.easEneatipo <= 3)) {
+                motivos.push("su percepción de apoyo social se sitúa en un rango bajo, lo que puede dificultar la amortiguación del estrés cotidiano o competitivo");
+            }
+            if (res.esDeportista && res.padTotal >= 88) {
+                motivos.push("presenta una elevada tendencia a la asunción de riesgos físicos en la práctica deportiva, lo que incrementa la vulnerabilidad ante lesiones");
+            }
+
+            if (motivos.length > 0) {
+                const alerta = document.getElementById('alerta-salud-profesional');
+                document.getElementById('texto-recomendacion-profesional').textContent =
+                    `Dado que ${motivos.join(', y ')}, sería muy recomendable que valorase acudir a un profesional de la salud o de la psicología para recibir una valoración individualizada y estrategias de acompañamiento adecuadas.`;
+                alerta.style.display = 'block';
+            }
+        }
+
+        function enviarDatosAGoogleSheets(payload) {
+            try {
+                const historial = JSON.parse(localStorage.getItem('tfm_respuestas_backup') || '[]');
+                historial.push(payload);
+                localStorage.setItem('tfm_respuestas_backup', JSON.stringify(historial));
+            } catch (e) {}
+
+            if (GOOGLE_SCRIPT_URL && GOOGLE_SCRIPT_URL.startsWith('http')) {
+                fetch(GOOGLE_SCRIPT_URL, {
+                    method: 'POST',
+                    mode: 'no-cors',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                }).catch(err => console.error('Error al enviar a Google Sheets:', err));
+            }
+        }
+
+        function finalizarYEnviar() {
+            const panelActual = obtenerPanelActivo();
+            if (!validarPanelActual(panelActual)) return;
+
+            const ahora = Date.now();
+            const tiempoTotalSeg = timestampInicioTotal ? Math.round((ahora - timestampInicioTotal) / 1000) : 0;
+            const tiempoCuestSeg = timestampInicioCuestionarios ? Math.round((ahora - timestampInicioCuestionarios) / 1000) : tiempoTotalSeg;
+            const mins = String(Math.floor(tiempoTotalSeg / 60)).padStart(2, '0');
+            const segs = String(tiempoTotalSeg % 60).padStart(2, '0');
+
+            const res = calcularResultados();
+            const dep = document.querySelector('input[name="tipo_deporte"]:checked').value;
+
+            const payload = {
+                fecha_hora: new Date().toISOString(),
+                consentimiento: 'SI_CONSIENTO',
+                participante_id: document.getElementById('participante_id').value.trim(),
+                edad: document.getElementById('edad').value,
+                genero: document.getElementById('genero').value,
+                estudios: document.getElementById('estudios').value,
+                estado_civil: document.getElementById('estado_civil').value,
+                tipo_deporte: dep,
+                tiempo_practica: res.esDeportista ? (document.querySelector('input[name="tiempo_practica"]:checked')?.value || '') : '',
+                horas_semana: res.esDeportista ? (document.querySelector('input[name="horas_semana"]:checked')?.value || '') : '',
+                nivel_competitivo: res.esDeportista ? (document.querySelector('input[name="nivel_competitivo"]:checked')?.value || '') : '',
+                tiempo_cuestionarios_seg: tiempoCuestSeg,
+                tiempo_respuesta_total_seg: tiempoTotalSeg,
+                tiempo_respuesta_total_mmss: `${mins}:${segs}`,
+                ctrl_1_dejar_blanco: getVal('ctrl_1') || '',
+                ctrl_2_marcar_1: getVal('ctrl_2') || '',
+                ghq_total_likert: res.ghqLikert,
+                ghq_total_dicotomico: res.ghqDicotomico,
+                swemwbs_total_bruto: res.swBruto,
+                swemwbs_total_metrico: res.swMetrico,
+                erq_reevaluacion_media: res.erqReeval,
+                erq_supresion_media: res.erqSupres,
+                dufss_total: res.dufTotal,
+                eas_total: res.easTotal,
+                eas_eneatipo: res.easEneatipo,
+                pad22_total: res.padTotal,
+                pad22_busqueda_sensaciones: res.padBS,
+                pad22_asuncion_riesgos: res.padAR,
+                pad22_competencia_percibida: res.padCP,
+                pad22_percepcion_riesgo: res.padPR,
+                pad22_competitividad: res.padCOMP
+            };
+
+            for (let i = 1; i <= 12; i++) payload[`ghq_${i}`] = getVal(`ghq_${i}`);
+            for (let i = 1; i <= 7; i++) payload[`sw_${i}`] = getVal(`sw_${i}`);
+            for (let i = 1; i <= 10; i++) payload[`erq_${i}`] = getVal(`erq_${i}`);
+            for (let i = 1; i <= 11; i++) payload[`duf_${i}`] = getVal(`duf_${i}`);
+            for (let i = 1; i <= 5; i++) payload[`eas_${i}`] = res.esDeportista ? getVal(`eas_${i}`) : '';
+            for (let i = 1; i <= 22; i++) payload[`pad_${i}`] = res.esDeportista ? getVal(`pad_${i}`) : '';
+
+            enviarDatosAGoogleSheets(payload);
+            mostrarFeedbackFinal(res);
+
+            todosLosPaneles.forEach(id => document.getElementById(id).style.display = 'none');
+            document.getElementById('panel-final').style.display = 'block';
+            actualizarProgreso('panel-final');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        renderizarPreguntas();
+    </script>
+</body>
+</html>
